@@ -41,3 +41,12 @@
 - [x] **Histórico persistente.** Tabela `feedback_entries` com rascunho, simulado, copiado, enviado
   e falhou; lista filtrável, expansível, com data, lead, código do imóvel, estratégia e resultado.
   Evidência: `drizzle/schema.ts`, `server/db.ts`, `app/(tabs)/history.tsx`.
+- [x] **Ditado por voz.** Botão de microfone em "Pontos positivos", "Objeções" e "Próximo passo":
+  grava com `expo-audio` (Expo Go, sem build nativo), para no limite, cancela, mostra o tempo e
+  envia para o servidor, que transcreve com Whisper no proxy interno de modelos. O texto é
+  acrescentado ao campo e revisto pelo corretor; a simulação anterior é invalidada. Evidência:
+  `components/voice/VoiceButton.tsx`, `server/voice/transcribe.ts`, `tests/voice.test.ts`
+  (transcrição WAV e M4A testada por HTTP com áudio pt-PT).
+- [ ] **Pendente de validação: voz.** Qualidade em pt-PT com ruído ambiente, limitação de 20
+  transcrições/10 min por IP, e o que fazer se o proxy de modelos não estiver disponível na
+  publicação (alternativa: chave OpenAI própria no servidor).

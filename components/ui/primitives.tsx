@@ -213,12 +213,16 @@ export function Field({
   hint,
   className,
   multiline,
+  action,
   ...props
-}: TextInputProps & { label: string; hint?: string; className?: string }) {
+}: TextInputProps & { label: string; hint?: string; className?: string; action?: ReactNode }) {
   const colors = useColors();
   return (
     <View className={cn("gap-1.5", className)}>
-      <Eyebrow>{label}</Eyebrow>
+      <View className="flex-row items-center justify-between gap-2">
+        <Eyebrow>{label}</Eyebrow>
+        {action ?? null}
+      </View>
       <TextInput
         placeholderTextColor={colors.muted}
         multiline={multiline}

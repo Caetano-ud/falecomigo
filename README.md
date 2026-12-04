@@ -7,6 +7,7 @@ leads pós-visita do Contact2Sale (C2S) e registarem o feedback da visita.
 - **Leads** — pesquisa por cliente, filtro por `prop_ref`, estado e vendedor, ordenação.
 - **Detalhe** — cliente, imóvel, vendedor, propostas, atividades, mensagens e histórico.
 - **Feedback** — resumo estruturado, pré-visualização do payload e modo simulação obrigatório.
+- **Ditado por voz** — microfone em "Pontos positivos", "Objeções" e "Próximo passo".
 - **Registos** — rascunhos, simulações, cópias e envios, com estado.
 - **Integração** — contrato usado, gate de escrita e pendências explícitas.
 
@@ -39,6 +40,8 @@ no servidor e nunca é devolvido ao dispositivo (só `•••• 1234`).
 shared/c2s/        tipos, normalização, janelas, busca, formatação e feedback (usado por app e servidor)
 shared/demo/       conjunto de demonstração no formato cru do C2S
 server/c2s/        cliente HTTP, token/cifra, serviço e router tRPC
+server/voice/      transcrição de áudio e router de voz
+components/voice/  botão de ditado
 server/db.ts       configuração e histórico (Drizzle/MySQL)
 app/(tabs)/        Painel, Leads, Registos, Integração
 app/lead/[id]      detalhe do lead
@@ -46,6 +49,21 @@ app/feedback/[id]  composição e simulação do feedback
 components/        primitivas visuais, cartões, janelas e linha temporal
 docs/              contrato de integração para a equipa de desenvolvimento
 ```
+
+## Ditado por voz
+
+O botão de microfone grava no dispositivo com `expo-audio` (incluído no Expo Go, sem build próprio) e
+envia o áudio ao servidor, que transcreve com o modelo Whisper através do proxy interno de modelos
+(`BUILT_IN_FORGE_API_URL`/`BUILT_IN_FORGE_API_KEY`, já injetados pela plataforma). Nenhum modelo de
+fala corre no telemóvel e o áudio não é guardado: o texto transcrito é acrescentado ao campo e o
+corretor revê antes de gravar.
+
+Limites: 120 s por gravação no dispositivo (paragem automática), 180 s e cerca de 8 MB no servidor,
+20 transcrições por 10 minutos por IP, língua forçada a português. Sem credenciais do proxy, o
+`voice.status` devolve `available: false` e o botão aparece desativado com o motivo.
+
+Pendente de validação: qualidade em pt-PT com ruído de obra/rua, e o comportamento em iOS com o
+modo silencioso (o áudio é gravado, mas o telemóvel precisa de permissão de microfone concedida).
 
 ## Integração com o C2S
 

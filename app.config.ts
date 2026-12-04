@@ -110,7 +110,8 @@ const config: ExpoConfig = {
     [
       "expo-audio",
       {
-        microphonePermission: "Allow $(PRODUCT_NAME) to access your microphone.",
+        microphonePermission:
+          "O Fale Comigo usa o microfone para ditar o feedback da visita. O áudio é enviado ao servidor da equipa só para transcrição.",
       },
     ],
     [

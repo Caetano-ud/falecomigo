@@ -13,6 +13,7 @@ import {
   Section,
   Stamp,
 } from "@/components/ui/primitives";
+import { VoiceButton } from "@/components/voice/VoiceButton";
 import { useC2sStatus, useLead } from "@/hooks/use-c2s";
 import { trpc } from "@/lib/trpc";
 import {
@@ -126,6 +127,16 @@ export default function FeedbackScreen() {
     },
     onError: (error) => setNotice({ tone: "error", text: error.message }),
   });
+
+  /**
+   * Ditado: o texto transcrito é acrescentado ao campo, nunca substituído — o corretor
+   * revisa antes de gravar. Qualquer alteração invalida a simulação anterior.
+   */
+  const dictate = (field: "positives" | "objections" | "nextStep") => (text: string) => {
+    const current = draft[field].trim();
+    update({ [field]: (current ? `${current} ${text}` : text).slice(0, 2000) });
+    setNotice({ tone: "ok", text: "Transcrição inserida. Reveja o texto antes de gravar." });
+  };
 
   const copyPayload = async () => {
     if (!previewPayload) return;
@@ -249,6 +260,7 @@ export default function FeedbackScreen() {
             value={draft.positives}
             onChangeText={(value) => update({ positives: value })}
             multiline
+            action={<VoiceButton onText={dictate("positives")} onError={(text) => setNotice({ tone: "error", text })} />}
           />
 
           <Field
@@ -257,6 +269,7 @@ export default function FeedbackScreen() {
             value={draft.objections}
             onChangeText={(value) => update({ objections: value })}
             multiline
+            action={<VoiceButton onText={dictate("objections")} onError={(text) => setNotice({ tone: "error", text })} />}
           />
 
           <Field
@@ -264,6 +277,7 @@ export default function FeedbackScreen() {
             placeholder="Ex.: enviar comparativo de condomínio"
             value={draft.nextStep}
             onChangeText={(value) => update({ nextStep: value })}
+            action={<VoiceButton onText={dictate("nextStep")} onError={(text) => setNotice({ tone: "error", text })} />}
           />
 
           <Field
