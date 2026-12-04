@@ -165,7 +165,13 @@ export default function LeadDetailScreen() {
                   {lead.messages.map((message) => (
                     <View key={message.id} className="gap-1 rounded-2xl border border-border bg-surface p-3">
                       <View className="flex-row justify-between">
-                        <Eyebrow>{message.senderType === "Seller" ? "Vendedor" : "Cliente"}</Eyebrow>
+                        <Eyebrow>
+                          {message.senderType === "Seller"
+                            ? "Vendedor"
+                            : message.senderType === "Customer"
+                              ? "Cliente"
+                              : (message.senderType ?? "Sistema")}
+                        </Eyebrow>
                         <Text className="text-[10px] text-muted">{formatDateTime(message.createdAt)}</Text>
                       </View>
                       <Text className="text-[13px] leading-5 text-foreground">{message.body}</Text>

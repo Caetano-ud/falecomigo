@@ -57,13 +57,16 @@ export default function FeedbackScreen() {
   const [dateInput, setDateInput] = useState("");
   const [simulation, setSimulation] = useState<SimulationView | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [confirmSend, setConfirmSend] = useState(false);
 
   const lead = leadQuery.data?.lead;
   const writeEnabled = statusQuery.data?.writeEnabled ?? false;
 
+  // Qualquer alteração invalida a simulação anterior: o envio nunca usa um payload velho.
   const update = (patch: Partial<FeedbackDraft>) => {
     setDraft((current) => ({ ...current, ...patch }));
     setSimulation(null);
+    setConfirmSend(false);
   };
 
   const normalizedDraft = useMemo<FeedbackDraft>(
@@ -117,6 +120,7 @@ export default function FeedbackScreen() {
 
   const send = trpc.c2s.send.useMutation({
     onSuccess: (data) => {
+      setConfirmSend(false);
       setNotice({ tone: "ok", text: data.message });
       void utils.c2s.history.invalidate();
     },
@@ -266,7 +270,11 @@ export default function FeedbackScreen() {
             label="Data do próximo passo"
             placeholder="AAAA-MM-DD"
             value={dateInput}
-            onChangeText={setDateInput}
+            onChangeText={(value) => {
+              setDateInput(value);
+              setSimulation(null);
+              setConfirmSend(false);
+            }}
             autoCapitalize="none"
             hint="Opcional. Usada como data da atividade quando essa estratégia for validada."
           />
@@ -275,7 +283,11 @@ export default function FeedbackScreen() {
             label="Etiquetas"
             placeholder="Ex.: financiamento, condomínio"
             value={tagsInput}
-            onChangeText={setTagsInput}
+            onChangeText={(value) => {
+              setTagsInput(value);
+              setSimulation(null);
+              setConfirmSend(false);
+            }}
             hint="Separadas por vírgula. Não são enviadas ao C2S: ficam no texto do feedback."
           />
 
@@ -390,13 +402,45 @@ export default function FeedbackScreen() {
               />
               <Button label="Copiar texto" variant="secondary" className="flex-1" onPress={() => void copy()} />
             </View>
+            {confirmSend && simulation ? (
+              <View className="gap-2 rounded-2xl border-2 border-error bg-surface p-4">
+                <Text className="text-[13px] font-semibold text-foreground">
+                  Confirmar envio real ao C2S?
+                </Text>
+                <Text className="text-[12px] leading-5 text-muted">
+                  O registo #{simulation.entryId} vai executar {info.endpoint ?? "a escrita"} no lead{" "}
+                  {lead.name}. Isto altera o CRM — não é uma simulação.
+                </Text>
+                <View className="flex-row gap-2">
+                  <Button
+                    label="Cancelar"
+                    variant="secondary"
+                    className="flex-1"
+                    onPress={() => setConfirmSend(false)}
+                  />
+                  <Button
+                    label={send.isPending ? "A enviar…" : "Confirmar envio"}
+                    variant="danger"
+                    className="flex-1"
+                    disabled={send.isPending}
+                    onPress={() => send.mutate({ entryId: simulation.entryId, confirm: true })}
+                  />
+                </View>
+              </View>
+            ) : null}
             <Button
-              label={writeEnabled ? "Enviar para o C2S" : "Enviar para o C2S · bloqueado"}
+              label={
+                !writeEnabled
+                  ? "Enviar para o C2S · bloqueado"
+                  : confirmSend
+                    ? "Envio preparado"
+                    : "Preparar envio para o C2S"
+              }
               variant={writeEnabled ? "danger" : "ghost"}
-              disabled={!writeEnabled || !simulation || send.isPending}
+              disabled={!writeEnabled || !simulation || send.isPending || confirmSend}
               onPress={() => {
                 if (!simulation) return;
-                send.mutate({ entryId: simulation.entryId, confirm: true });
+                setConfirmSend(true);
               }}
             />
             {!writeEnabled ? (

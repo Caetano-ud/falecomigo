@@ -128,7 +128,7 @@ export default function PainelScreen() {
             <>
               <View className="flex-row gap-4">
                 <Metric label="Leads" value={leads.length} hint="na janela" />
-                <Metric label="Novos" value={novos} hint="sem contacto" />
+                <Metric label="Novos" value={novos} hint="estado novo" />
                 <Metric label="Negociação" value={emNegociacao} hint="ativas" />
                 <Metric label="Proposta" value={comProposta} hint="com proposta" />
               </View>
@@ -194,7 +194,7 @@ export default function PainelScreen() {
                 <View className="gap-3 rounded-2xl border border-warning/50 bg-surface p-4">
                   <Stamp label="a validar" tone="warning" />
                   <Text className="text-[13px] leading-5 text-foreground">
-                    A busca por imóvel corre no cliente (a API não documenta filtro por{" "}
+                    A busca por imóvel filtra os leads já carregados (a API não documenta filtro por{" "}
                     <Text className="font-semibold">prop_ref</Text> na listagem) e a gravação do feedback
                     continua bloqueada até validar o comportamento de{" "}
                     <Text className="font-semibold">create_message</Text>.

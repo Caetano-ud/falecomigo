@@ -15,7 +15,10 @@ const currencyFormatter = new Intl.NumberFormat("pt-BR", {
 
 export function parseDate(value: string | null | undefined): Date | null {
   if (!value) return null;
-  const date = new Date(value);
+  // "2026-12-10" é uma data civil: ler ao meio-dia local evita recuar um dia em UTC-3.
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? new Date(`${value}T12:00:00`)
+    : new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
 }
 

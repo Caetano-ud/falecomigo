@@ -41,8 +41,8 @@ na interface.
 
 ## 3. Busca por imóvel (`prop_ref`)
 
-A relação de parâmetros de `GET /leads` não inclui `prop_ref`. A app filtra no cliente, sobre os
-leads já carregados, com normalização (maiúsculas, sem separadores) e comparação por igualdade ou
+A relação de parâmetros de `GET /leads` não inclui `prop_ref`. A app filtra sobre os leads já carregados (função partilhada, executada no servidor depois da
+paginação), com normalização (maiúsculas, sem separadores) e comparação por igualdade ou
 prefixo — `ECO-1` encontra `ECO-101`, mas `101` não encontra `ECO-1101`.
 
 Consequências a aceitar enquanto isto não for validado com o C2S:

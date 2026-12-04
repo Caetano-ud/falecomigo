@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { decryptSecret, encryptSecret, maskToken } from "../server/c2s/crypto";
 
+// A cifra exige material de chave; nos testes usamos uma chave própria.
+process.env.C2S_SETTINGS_KEY ??= "chave-de-teste";
+
 describe("token C2S em repouso", () => {
   it("cifra e decifra de volta ao valor original", () => {
     const token = "c2s_live_9f8e7d6c5b4a3210";

@@ -8,7 +8,7 @@ import {
   type SimulationCheck,
 } from "../../shared/c2s/feedback";
 import { normalizeLead, normalizeLeads } from "../../shared/c2s/normalize";
-import { filterLeads, type LeadSort } from "../../shared/c2s/search";
+import { countByStatus, filterLeads, type LeadSort } from "../../shared/c2s/search";
 import type { C2sCompanyInfo, C2sDetailResponse, C2sLeadEnvelope, C2sListResponse, NormalizedLead } from "../../shared/c2s/types";
 import { windowRange, type WindowDays } from "../../shared/c2s/windows";
 import { demoLeadById, demoLeads, DEMO_COMPANY } from "../../shared/demo/leads";
@@ -30,8 +30,16 @@ export interface ListLeadsInput {
   seller?: string | null;
 }
 
+export interface LeadFacets {
+  total: number;
+  statuses: { alias: string; name: string; count: number }[];
+  sellers: string[];
+}
+
 export interface ListLeadsResult {
   leads: NormalizedLead[];
+  /** Facetas calculadas antes dos filtros, para os chips não desaparecerem. */
+  facets: LeadFacets;
   meta: {
     source: "c2s" | "demo";
     windowDays: WindowDays;
@@ -44,6 +52,16 @@ export interface ListLeadsResult {
     truncated: boolean;
     fetchedAt: string;
     warning: string | null;
+  };
+}
+
+function buildFacets(leads: NormalizedLead[]): LeadFacets {
+  return {
+    total: leads.length,
+    statuses: countByStatus(leads),
+    sellers: Array.from(new Set(leads.map((lead) => lead.sellerName).filter((name): name is string => Boolean(name)))).sort(
+      (a, b) => a.localeCompare(b, "pt-BR"),
+    ),
   };
 }
 
@@ -63,6 +81,7 @@ export async function listLeads(input: ListLeadsInput): Promise<ListLeadsResult>
     const leads = normalizeLeads(demoInWindow(input.windowDays));
     return {
       leads: filterLeads(leads, input),
+      facets: buildFacets(leads),
       meta: {
         source: "demo",
         windowDays: input.windowDays,
@@ -101,15 +120,19 @@ export async function listLeads(input: ListLeadsInput): Promise<ListLeadsResult>
     totalCount = typeof response.pagination?.total_count === "number" ? response.pagination.total_count : totalCount;
     totalPages = typeof response.pagination?.total_pages === "number" ? response.pagination.total_pages : totalPages;
 
-    if (batch.length < PER_PAGE || page >= totalPages) break;
+    const hasKnownTotal = typeof response.pagination?.total_pages === "number";
+    const hasMore = hasKnownTotal ? page < totalPages : batch.length === PER_PAGE;
+    if (!hasMore) break;
     page += 1;
   }
 
-  if (totalPages > MAX_PAGES) truncated = true;
+  // O ciclo só termina com page > MAX_PAGES quando ainda havia páginas por ler.
+  truncated = page > MAX_PAGES;
 
   const normalized = normalizeLeads(collected);
   return {
     leads: filterLeads(normalized, input),
+    facets: buildFacets(normalized),
     meta: {
       source: "c2s",
       windowDays: input.windowDays,
@@ -204,8 +227,9 @@ export async function getStatus(): Promise<StatusResult> {
     subCompanies,
     validatedAt: settings?.validatedAt ? settings.validatedAt.toISOString() : null,
     writeEnabled: WRITE_ENABLED,
-    writeBlockReason:
-      "A escrita no C2S está desativada neste servidor. POST /leads/:id/create_message devolve uma mensagem com recipient_type \"Customer\" — pode chegar ao cliente — e create_activity ainda não foi validado como registo interno.",
+    writeBlockReason: WRITE_ENABLED
+      ? "A escrita está ativa (C2S_ALLOW_WRITE=true). Confirme que create_message/create_activity já foram validados como registo interno antes de usar leads reais."
+      : "A escrita no C2S está desativada neste servidor. POST /leads/:id/create_message devolve uma mensagem com recipient_type \"Customer\" — pode chegar ao cliente — e create_activity ainda não foi validado como registo interno.",
     accessCodeRequired: Boolean(process.env.APP_ACCESS_CODE),
     baseUrl: process.env.C2S_API_BASE_URL ?? "https://api.contact2sale.com/integration",
     demoAvailable: true,
@@ -313,6 +337,12 @@ export async function sendFeedback(entryId: number): Promise<{ ok: boolean; mess
   if (!entry) throw new C2sError("not_found", "Registo de feedback não encontrado.");
   if (entry.strategy === "clipboard") {
     throw new C2sError("bad_response", "Este registo é uma cópia manual: não há nada para enviar ao C2S.");
+  }
+  if (entry.state !== "simulated") {
+    throw new C2sError(
+      "bad_response",
+      "Só um registo com simulação pode ser enviado. Corra a simulação antes de enviar.",
+    );
   }
 
   const state = await resolveToken();

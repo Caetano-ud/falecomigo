@@ -38,7 +38,7 @@ const CONTRACT_ROWS: { method: string; path: string; note: string; state: "ok" |
   {
     method: "GET",
     path: "/leads?prop_ref=…",
-    note: "Não documentado: a busca por imóvel corre no cliente",
+    note: "Não documentado: a busca por imóvel filtra os leads já carregados",
     state: "pending",
   },
   {
@@ -151,6 +151,12 @@ export default function IntegrationScreen() {
           >
             {statusQuery.isLoading ? (
               <ActivityIndicator />
+            ) : statusQuery.error ? (
+              <View className="gap-2 rounded-2xl border border-error/50 bg-surface p-4">
+                <Display size="sm">Não foi possível ler a configuração</Display>
+                <Text className="text-[12px] leading-5 text-muted">{statusQuery.error.message}</Text>
+                <Button label="Tentar novamente" variant="secondary" onPress={() => statusQuery.refetch()} />
+              </View>
             ) : (
               <View className="gap-3 rounded-2xl border border-border bg-surface p-4">
                 <KeyValue label="Fonte" value={status?.source === "c2s" ? "Contact2Sale" : "Dados de exemplo"} />
@@ -225,7 +231,15 @@ export default function IntegrationScreen() {
             )}
           </Section>
 
-          <Section title="Código de equipa">
+          <Section
+            title="Código de equipa"
+            action={
+              <Stamp
+                label={status?.accessCodeRequired ? "protegido" : "proxy aberto"}
+                tone={status?.accessCodeRequired ? "success" : "warning"}
+              />
+            }
+          >
             <View className="gap-3 rounded-2xl border border-border bg-surface p-4">
               <Text className="text-[12px] leading-5 text-foreground">
                 {status?.accessCodeRequired
@@ -310,7 +324,7 @@ export default function IntegrationScreen() {
                 <Stamp label="1" tone="warning" />
                 <Text className="text-[13px] font-semibold text-foreground">Filtro por imóvel no servidor</Text>
                 <Text className="text-[12px] leading-5 text-muted">
-                  `GET /leads` não documenta `prop_ref`. A app filtra no cliente, apenas sobre os leads
+                  `GET /leads` não documenta `prop_ref`. A app filtra sobre os leads
                   carregados (até 300 por janela).
                 </Text>
               </View>

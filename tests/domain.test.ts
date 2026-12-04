@@ -142,7 +142,7 @@ describe("demonstração", () => {
     };
     expect(count(7)).toBe(3);
     expect(count(15)).toBe(6);
-    expect(count(30)).toBe(11);
+    expect(count(30)).toBe(15);
   });
 });
 

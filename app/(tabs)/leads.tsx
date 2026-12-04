@@ -8,7 +8,7 @@ import { Button, Chip, Display, EmptyState, Eyebrow, Field, Section } from "@/co
 import { useLeads } from "@/hooks/use-c2s";
 import { useAppState } from "@/lib/app-state";
 import { formatDay } from "@/shared/c2s/format";
-import { listSellers, type LeadSort } from "@/shared/c2s/search";
+import type { LeadSort } from "@/shared/c2s/search";
 
 const SORT_OPTIONS: { id: LeadSort; label: string }[] = [
   { id: "created_desc", label: "Criação ↓" },
@@ -50,12 +50,13 @@ export default function LeadsScreen() {
   const leads = useMemo(() => query.data?.leads ?? [], [query.data]);
   const meta = query.data?.meta;
 
-  const sellers = useMemo(() => listSellers(leads), [leads]);
-  const statuses = useMemo(() => {
-    const map = new Map<string, string>();
-    leads.forEach((lead) => map.set(lead.statusAlias, lead.statusName));
-    return Array.from(map.entries());
-  }, [leads]);
+  // Facetas vêm do servidor calculadas antes dos filtros: os chips mostram sempre a janela
+  // inteira, mesmo quando o filtro ativo devolve zero resultados.
+  const statuses = useMemo(
+    () => (query.data?.facets.statuses ?? []).map((item) => [item.alias, item.name] as [string, string]),
+    [query.data],
+  );
+  const sellers = useMemo(() => query.data?.facets.sellers ?? [], [query.data]);
 
   const filtering = Boolean(debouncedSearch || debouncedPropRef || status || seller);
 
@@ -92,7 +93,7 @@ export default function LeadsScreen() {
             onChangeText={setPropRef}
             autoCapitalize="characters"
             autoCorrect={false}
-            hint="Filtro aplicado no cliente: a API não documenta prop_ref na listagem."
+            hint="Filtro sobre os leads já carregados: a API não documenta prop_ref na listagem."
           />
 
           {meta ? (

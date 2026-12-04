@@ -8,8 +8,12 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:
  * o token — comportamento aceitável e explícito.
  */
 function key(): Buffer {
-  const material =
-    process.env.C2S_SETTINGS_KEY ?? process.env.MANUS_JWT_SECRET ?? "fale-comigo-dev-key";
+  const material = process.env.C2S_SETTINGS_KEY ?? process.env.MANUS_JWT_SECRET;
+  if (!material) {
+    throw new Error(
+      "C2S_SETTINGS_KEY (ou MANUS_JWT_SECRET) não está definida: sem chave não há cifra do token.",
+    );
+  }
   return createHash("sha256").update(material).digest();
 }
 

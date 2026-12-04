@@ -27,7 +27,7 @@ do imóvel, detalhe do lead e composição de feedback de visita em modo simula�
 | `GET /me` | validar token e mostrar empresa/sub-empresas | documentado, usado |
 | `GET /leads` (`created_gte`, `created_lt`, `perpage` ≤ 50) | janelas 7/15/30 dias | documentado, usado |
 | `GET /leads/:id` | detalhe | documentado, usado |
-| Filtro por `prop_ref` na listagem | não existe na documentação | **pendente** — filtro no cliente sobre os leads carregados |
+| Filtro por `prop_ref` na listagem | não existe na documentação | **pendente** — filtro sobre os leads carregados |
 | Filtro por data da visita | não existe | **pendente** — a app usa data de criação e diz isso |
 | `POST /leads/:id/create_message` | gravar feedback | **bloqueado** — a resposta devolve mensagem com `recipient_type: "Customer"`, não é nota interna |
 | `POST /leads/:id/create_activity` (`send_push:false`) | alternativa a validar | **bloqueado** até validação com o responsável C2S |

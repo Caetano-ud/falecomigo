@@ -53,7 +53,7 @@ O contrato completo, as decisões e as pendências estão em
 [`docs/c2s-integracao.md`](docs/c2s-integracao.md). Resumo:
 
 - `GET /me`, `GET /leads` (`created_gte`/`created_lt`, `perpage` ≤ 50) e `GET /leads/:id` são usados.
-- Filtro por `prop_ref` **não existe** na listagem: a app filtra no cliente, sobre os leads carregados.
+- Filtro por `prop_ref` **não existe** na listagem: a app filtra sobre os leads carregados, no servidor, depois da paginação.
 - A janela é por **data de criação**, não por data da visita (não documentada).
 - `POST /leads/:id/create_message` cria mensagem com `recipient_type: "Customer"`; não é nota
   interna. `create_activity` cria atividade agendada. Ambos ficam **bloqueados** até validação.

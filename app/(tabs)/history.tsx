@@ -20,6 +20,7 @@ const FILTERS: { id: EntryState | "all"; label: string }[] = [
   { id: "all", label: "Tudo" },
   { id: "draft", label: "Rascunhos" },
   { id: "simulated", label: "Simulações" },
+  { id: "copied", label: "Copiados" },
   { id: "sent", label: "Enviados" },
   { id: "failed", label: "Falhas" },
 ];
@@ -123,7 +124,7 @@ export default function HistoryScreen() {
                           <Text className="text-[13px] leading-5 text-foreground">{entry.summary}</Text>
                         </Section>
                         {result ? (
-                          <Section title="Resultado da simulação">
+                          <Section title={entry.state === "simulated" ? "Resultado da simulação" : "Detalhes do registo"}>
                             <Mono className="text-[11px] leading-5 text-muted">
                               {JSON.stringify(result, null, 2).slice(0, 700)}
                             </Mono>

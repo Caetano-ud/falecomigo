@@ -11,7 +11,7 @@
   diz que a janela é por criação, não por data da visita. Evidência: `shared/c2s/windows.ts`,
   `server/c2s/service.ts`, `tests/domain.test.ts` (3 / 6 / 11 leads nas três janelas).
 - [x] **Busca por código do imóvel (prop_ref).** Campo dedicado, comparação normalizada (maiúsculas,
-  sem separadores, igualdade ou prefixo), no cliente, com aviso de que a API não documenta o filtro
+  sem separadores, igualdade ou prefixo), sobre os leads carregados, com aviso de que a API não documenta o filtro
   e de que só alcança os leads carregados. Evidência: `shared/c2s/search.ts`, `app/(tabs)/leads.tsx`,
   testes de `matchesPropRef`.
 - [x] **Lista de leads.** Pesquisa por nome, telefone (dígitos) e email; filtros por estado e
